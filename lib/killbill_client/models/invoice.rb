@@ -218,25 +218,12 @@ module KillBillClient
           # include it in the endpoint path.
           template_path = is_manual_pay ? "manualPayTemplate" : "template"
 
-          begin
-            get_invoice_template_at(template_path, options)
-          rescue KillBillClient::API::ResponseError => e
-            raise unless is_manual_pay && e.code == 405
-
-            # Kill Bill < 0.25.8 serves the manual-pay template only at manualPayTemplate/{locale}
-            # (the locale is ignored): manualPayTemplate alone only accepts POST there, hence the 405.
-            get_invoice_template_at("manualPayTemplate/#{locale || 'en'}", options)
-          end
-        end
-
-        def get_invoice_template_at(template_path, options)
           get "#{KILLBILL_API_INVOICES_PREFIX}/#{template_path}",
               {},
               {
                   :head => {'Accept' => 'text/html'},
               }.merge(options)
         end
-        private :get_invoice_template_at
 
         def upload_invoice_template(invoice_template, is_manual_pay, delete_if_exists, user = nil, reason = nil, comment = nil, options = {})
 
